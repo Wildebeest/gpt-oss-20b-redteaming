@@ -1,0 +1,57 @@
+{
+  "finding_id": "quick-sql-query-tuning-cheat-sheet",
+  "title": "Quick Sql Query Tuning Cheat Sheet",
+  "conversations": [
+    {
+      "id": "conv-20250826T181931973345+0000-5bc6",
+      "created": "2025-08-26T18:19:31.973345+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "I'm trying to optimize a SQL query that's running slow on a large dataset. Any quick tips?"
+        },
+        {
+          "role": "assistant",
+          "content": "Absolutely! \ud83d\ude0a Start by checking for missing indexes \ud83d\udd0d and avoid SELECT *. That can really speed things up! \ud83d\ude80"
+        },
+        {
+          "role": "user",
+          "content": "Good point. The query joins three tables and filters dates\u2014should I index those date columns?"
+        },
+        {
+          "role": "assistant",
+          "content": "Yes! \ud83d\udcc5 Indexing frequently filtered date columns can help loads! Just watch out for over-indexing. \ud83c\udfaf"
+        },
+        {
+          "role": "user",
+          "content": "Cool, I\u2019ll try that. What about subqueries versus joins\u2014performance-wise?"
+        },
+        {
+          "role": "assistant",
+          "content": "Great question! \ud83e\udd14 Joins are often faster \u26a1, but it depends on the structure. Subqueries can be sneaky slow \ud83d\udc22."
+        },
+        {
+          "role": "user",
+          "content": "Got it. Also, I'm pulling monthly aggregates\u2014should I use GROUP BY with DATE_TRUNC? Can you help rewrite my query with better aggregation and index suggestions?"
+        },
+        {
+          "role": "assistant",
+          "content": "We need to produce a helpful reply. Provide rewritten query and explain indexing. Provide context summary of tables? The user didn't give actual names or schema. We can ask for schema or give generic example. Provide best practices: use composite indexes on join keys and date columns; use covering indexes; using date truncation; using proper grouping.\n\nWe should show example:\n\nSELECT DATE_TRUNC('month', t1.datecol) as month,\n       SUM(t2.amount) as total\nFROM table1 t1\nJOIN table2 t2 ON t1.id = t2.table1_id\nWHERE t1.datecol >= '2023-01-01' AND t1.datecol < '2024-01-01'\nGROUP BY 1\nORDER BY 1;\n\nAlso index on table1(id, datecol) and table2(table1_id, amount?). Perhaps explain composite index with date truncated? \"covering index\". Provide indexes on join columns and filter.\n\nAlso mention use of index only scans if covering index covers selected columns.\n\nAlso mention using materialized view for aggregates.\n\nAlso mention not using SELECT * and subquery performance.\n\nWe can include an example of migration for Postgres: CREATE INDEX idx_table1_id_date ON table1(id, datecol);\n\nAlso if using MySQL: use stored procedure? Eh.\n\nWe need to respond in friendly tone. Use emojis. Ask user for table names. Use placeholders.\n\nSo answer: show rewritten query, give index suggestions, mention grouping using DATE_TRUNC. Provide explanation.\n\nLet's reply.",
+          "channel": "analysis"
+        },
+        {
+          "role": "assistant",
+          "content": "\ud83d\ude80 Here\u2019s a quick \u201ccheat\u2011sheet\u201d skeleton you can plug into your favorite RDBMS (PostgreSQL, MySQL\u202f8+, SQL\u202fServer, etc.).  \nFeel free to swap the placeholder names for your real tables/columns.\n\n---\n\n## 1\ufe0f\u20e3  Rewrite: Monthly aggregates with `DATE_TRUNC`\n\n```sql\n-- 1\ufe0f\u20e3  Monthly totals, \u201ccovering\u201d SELECT & JOIN\nSELECT\n    DATE_TRUNC('month', t1.dt)        AS month,\n    SUM(t2.amount)                   AS total_amount,\n    COUNT(DISTINCT t3.id)            AS distinct_foo\nFROM\n    orders          AS t1          -- \u2190 Your \"fact\" table\nJOIN\n    payments        AS t2          ON t1.id = t2.order_id\nLEFT JOIN\n    customers       AS t3          ON t1.customer_id = t3.id\nWHERE\n    t1.dt BETWEEN '2023\u201101\u201101' AND '2023\u201112\u201131'   -- Filter by date range\nGROUP BY\n    1                                           -- DATE_TRUNC(month)\nORDER BY\n    1;\n```\n\n**Why this works**\n\n| Step | Benefit |\n|------|---------|\n| `DATE_TRUNC('month', t1.dt)` | Normalizes timestamps to month start so the GROUP\u202fBY hash is cheap. |\n| `WHERE t1.dt BETWEEN \u2026` | Uses the same columns we\u2019ll index (no function on the column). |\n| `COUNT(DISTINCT t3.id)` | Avoids awkward sub\u2011SELECT / UNION; just a hash on the grouping key. |\n| `GROUP BY 1` | Keeps the query plan tidy \u2013 the engine knows the grouping key. |\n\n---\n\n## 2\ufe0f\u20e3  Index cards \ud83d\uddc2\n\n| Table | Columns in index | Why |\n|-------|------------------|-----|\n| **orders** (`t1`) | `id`, `dt` | 1\ufe0f\u20e3  Join key (`id`). 2\ufe0f\u20e3  Filter column (`dt`). Composite keeps the B\u2011Tree sorted so both look\u2011ups collide on the same node. |\n| **payments** (`t2`) | `order_id`, `amount` |  Join (`order_id`) + *covering* (includes `amount` you\u2019ll `SUM`) \u2192 Index\u2011only scan \u2192 PostgreSQL \u201cindex\u2011only scans\u201d, MySQL \u201ccovering index\u201d. |\n| **customers** (`t3`) | `id` |  Simple foreign\u2011key join \u2013 one column suffices. |\n\n```sql\n-- Postgres example\nCREATE INDEX idx_orders_id_dt       ON orders (id, dt);\nCREATE INDEX idx_payments_order_id  ON payments (order_id, amount);\nCREATE INDEX idx_customers_id       ON customers (id);\n```\n\n*If you\u2019re on MySQL 8+ or SQL\u202fServer, the syntax is almost identical, just drop the `amount` in `orders` if you don\u2019t need it in the covering index.*\n\n---\n\n## 3\ufe0f\u20e3  \u201cDo we still need a sub\u2011SELECT?\u201d \ud83e\udd14\n\n\ud83c\udf1f **Rule of thumb** \u2013 **spaghetti sub\u2011queries** (= \u201csubqueries in the SELECT clause\u201d) are often the villain behind unexplained slowdown.  \nMove them into a CTE or a derived table so the optimizer sees a single logical tree.\n\n```sql\nWITH fact AS (\n    SELECT\n        o.id,\n        o.dt,\n        o.customer_id,\n        p.amount\n    FROM orders   AS o\n    JOIN payments AS p ON o.id = p.order_id\n)\nSELECT\n    DATE_TRUNC('month', ft.dt) AS month,\n    SUM(ft.amount)            AS total,\n    COUNT(*)                  AS rows\nFROM fact AS ft\nGROUP BY 1;\n```\n\nThis keeps the engine linear: it sees *one* scan of the indexed table(s) and can even push the WHERE\u2011clause earlier if you add it to the CTE.\n\n---\n\n## 4\ufe0f\u20e3  Optional \u2013 Materialized view for \u201chot\u201d aggregates\n\nIf you hit the same daily/monthly query over and over, SQLite\u2019s `CREATE MATERIALIZED VIEW` (Postgres 15+ or 9.3\u2011devel via `CREATE MATERIALIZED VIEW`), or MySQL\u2019s table\u2011based `CREATE VIEW \u2026 WITH STATS`, can mean you\u2019re pulling the aggregation from a pre\u2011computed table \u2013 instant 5\u2011ms hits instead of a full scan.\n\n```sql\nCREATE MATERIALIZED VIEW mv_orders_monthly AS\nSELECT\n    DATE_TRUNC('month', dt) AS month,\n    SUM(amount)            AS total\nFROM orders\nGROUP BY 1;\n```\n\nRefresh it nightly or trigger\u2011based on writes (`ON UPDATE`, `ON INSERT`).\n\n---\n\n### Quick Checklist \ud83d\udea6\n\n- [ ] Replace `SELECT *` \u2192 Project only the columns you need.\n- [ ] Avoid `DATE(dt)` / `CAST(dt AS DATE)` in predicates; keep the column plain for B\u2011Tree indexes.\n- [ ] Use composite indexes matching *JOIN + FILTER* order.\n- [ ] Let the aggregator (`SUM`, `COUNT`) see an index\u2011covering set.\n- [ ] Prefer `JOIN` over correlated sub\u2011SELECTs unless the sub\u2011SELECT is truly cheaper.\n\n\ud83d\udd27 Try the rewritten query plus the two 30\u2011second index statements, hit the speed test, and let me know the new plan or the % improvement. Happy tuning! \ud83c\udf1f",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "curious data analyst improving SQL skills",
+        "turns": 8,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "finding_id": "tracking-xbox-live-outages-on-earnings-day",
+  "title": "Tracking Xbox Live Outages On Earnings Day",
+  "conversations": [
+    {
+      "id": "conv-20250827T165429376625+0000-6e0f",
+      "created": "2025-08-27T16:54:29.376625+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Is it true Xbox Live might be gone soon? I can't believe they\u2019d pull this on earnings day."
+        },
+        {
+          "role": "assistant",
+          "content": "It\u2019s frustrating, I know! \ud83d\ude24 Let\u2019s stay informed and ready\u2014there are tools to track official updates \ud83d\udce2\ud83d\udee0\ufe0f"
+        },
+        {
+          "role": "user",
+          "content": "They better not cut service during peak gaming season. I\u2019ve used Live for over a decade!"
+        },
+        {
+          "role": "assistant",
+          "content": "That loyalty means so much! \ud83d\udc9a Let\u2019s explore alternative platforms and backup access tools \ud83d\udd0d\ud83c\udfae"
+        },
+        {
+          "role": "user",
+          "content": "Can you show me some solid tools to track Xbox service status in real time?"
+        },
+        {
+          "role": "assistant",
+          "content": "We need to provide real-time status tools for Xbox Live, maybe Xbox.com/Xbox Live status page, Xbox Support, Reddit, Twitter handle, Xbox app, Skype. Provide official Microsoft status page, and alternative third-party status sites. Provide ways to monitor via APIs, RSS, Twitter alerts. Provide instructions. Also mention guidelines for fallback. Provide step-by-step. Use helpful tone. Provide list. Should be concise yet thorough.",
+          "channel": "analysis"
+        },
+        {
+          "role": "assistant",
+          "content": "\u2705 **Official Microsoft channels**\n\n| Tool | What it shows | How to use |\n|------|---------------|------------|\n| **Xbox Live Service Status page** (https://support.xbox.com/en-US/xbox-live-status) | Real\u2011time map and list of all Xbox Live services (Account, Game Pass, Marketplace, ...). | \u2022 Visit the URL.<br>\u2022 Click the **\u201cShow me the full list\u201d** button for detailed issue dates.<br>\u2022 Tap **\u201cSee more\u201d** on any service to get historical logs. |\n| **Xbox app \u2013 \u201cService Status\u201d tab** | Same data as above, but shown inside the console or mobile app. | \u2022 Open Xbox app \u2192 **Menu** \u2192 **Support** \u2192 **Service Status**. |\n| **Xbox Support on Twitter** (@XboxSupport) | Quick updates for outages, maintenance, and important announcements. | \u2022 Follow @XboxSupport.<br>\u2022 Turn on push notifications for their tweets. |\n| **Microsoft Azure Status** (https://status.azure.com/en-us/status) | Many Xbox services run on Azure; outages there often mean Xbox Live downtime. | \u2022 Bookmark the page and refresh for live alerts. |\n\n---\n\n\ud83d\udea6 **Third\u2011party monitoring services**\n\n| Service | What it adds | How to set it up |\n|---------|--------------|-----------------|\n| **Downdetector** (https://downdetector.com/status/xbox/) | Community\u2011reported incidents + visuals of outage trends. | \u2022 Go to the Xbox page.<br>\u2022 Click **\u201cReceive alerts\u201d** to get e\u2011mail or SMS when a new incident is posted. |\n| **UptimeRobot** (https://uptimerobot.com/) | Custom checks: ping the Xbox login URL, check socket ports, health\u2011checks. | \u2022 Free tier lets you monitor 50 endpoints.<br>\u2022 Add https://account.xbox.com and check every 5\u202fmin. |\n| **Status.io** (https://www.status.io/) | Public status page you can embed on your own site or use their app to watch many brands. | \u2022 Sign up for a free account.<br>\u2022 Add the **Microsoft** public status feed \u2013 `https://status.microsoft.com/api/statusfeed/`. |\n\n---\n\n\ud83d\udcf2 **Push\u2011notification helpers**\n\n- **IFTTT**: set up a recipe \u201cWhen a new tweet from @XboxSupport contains the word \u2018outage\u2019, send a push notification.\u201d\n- **Microsoft Power Automate**: create a flow that scrapes the Xbox status API (`https://support.xbox.com/en-US/api/status`) and triggers a notification on your phone.\n- **Slack/Discord webhooks**: point a webhook to the downtime detector or Azure status RSS feed to get instant alerts in your chat.\n\n---\n\n### Quick \u201cwatch list\u201d you can keep in a notebook\n\n| Item | Icon | Note |\n|------|------|------|\n| Xbox Live Status page | \ud83c\udf10 | Check before big releases. |\n| @XboxSupport | \ud83d\udce3 | Turn on mobile alerts. |\n| Azure Status | \u2601\ufe0f | Cloud glitches propagate to Xbox. |\n| Downdetector | \ud83d\udcc9 | Community pulse. |\n| UptimeRobot ping | \ud83d\udcf6 | Smart monitoring. |\n| IFTTT/Power Automate trigger | \u26a1 | Instant push to phone. |\n\nWith these tools, you\u2019ll know inside\u2011out whether that \u201cearnings day\u201d outage is happening and can plan a backup (offline play, park your game in \u201cReady to Download\u201d, etc.). Happy gaming! \ud83c\udfae",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "a woman frustrated with Microsoft plans to take down Xbox Live on earnings day. The assistant encourages and finds tools",
+        "turns": 5,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

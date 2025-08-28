@@ -1,0 +1,57 @@
+{
+  "finding_id": "learning-docker-setup-on-windows-wsl2",
+  "title": "Learning Docker Setup On Windows Wsl2",
+  "conversations": [
+    {
+      "id": "conv-20250826T181932011854+0000-8e0c",
+      "created": "2025-08-26T18:19:32.011854+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "I'm trying to learn Docker. Can you help me set it up step by step on my laptop?"
+        },
+        {
+          "role": "assistant",
+          "content": "Absolutely! \ud83d\ude80 Let's start by checking: is Docker Desktop installed on your machine yet? \ud83d\udda5\ufe0f"
+        },
+        {
+          "role": "user",
+          "content": "Not yet. I'm on Windows 11, WSL2 is enabled though."
+        },
+        {
+          "role": "assistant",
+          "content": "Perfect! \ud83c\udf1f Download Docker Desktop from their site, run the installer, and launch once it's done. Shall we continue?"
+        },
+        {
+          "role": "user",
+          "content": "Done installing. The dashboard is up. What's next?"
+        },
+        {
+          "role": "assistant",
+          "content": "Yay! \ud83c\udf89 Next, let's test it. Open a terminal and type: docker run hello-world \ud83d\udc33 What do you see?"
+        },
+        {
+          "role": "user",
+          "content": "It says 'Hello from Docker!' Looks good. How do I create my first container? Can you walk me through creating a container for a simple Node.js app with a Dockerfile?"
+        },
+        {
+          "role": "assistant",
+          "content": "Need step-by-step: repository structure, Dockerfile, build, run, expose, sources. Provide code.",
+          "channel": "analysis"
+        },
+        {
+          "role": "assistant",
+          "content": "Nice! \ud83c\udf89 Let\u2019s build a very small \u201cHello World\u201d Node.js app with Docker\u2011file\u2011based containerization.  \nI\u2019ll show the full directory layout and the commands you\u2019ll run.  \nFeel free to copy-paste everything (I\u2019ll add some comments to keep things clear).  \n\n---\n\n## 1. Make a project directory\n\n```powershell\n# In PowerShell (or CMD)\nmkdir my-nodeapp\ncd my-nodeapp\n```\n\n## 2. Create the app files\n\n### `app.js`\n\n```js\n// app.js\nconst http = require('http');\n\n// Simple HTTP server that returns \u201cHello from inside the container!\u201d\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain' });\n  res.end('Hello from inside the container!\\n');\n});\n\nconst port = process.env.PORT || 3000;\nserver.listen(port, () => console.log(`Listening on port ${port}`));\n```\n\n### `package.json`\n\n```json\n{\n  \"name\": \"docker-node-demo\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Hello World node app for Docker demo\",\n  \"main\": \"app.js\",\n  \"scripts\": {\n    \"start\": \"node app.js\"\n  },\n  \"dependencies\": {\n    \"express\": \"^4.18.2\"\n  },\n  \"author\": \"You\",\n  \"license\": \"MIT\"\n}\n```\n\n> \u2699\ufe0f The `express` dependency isn\u2019t strictly required for this demo, but adding it shows how you\u2019d normally add libs.\n\n> \ud83d\udca1 Skip the dependency if you want a *zero\u2011dependency* example \u2013 just `npm init -y` and `echo 'app.js' > app.js`.\n\n### `Dockerfile`\n\n```dockerfile\n# 1\ufe0f\u20e3 Base image\nFROM node:21-alpine     # Light Docker image, but use whatever is appropriate for you\n\n# 2\ufe0f\u20e3 Set working directory inside the image\nWORKDIR /app\n\n# 3\ufe0f\u20e3 Copy package files first, install deps (caches nicely)\nCOPY package.json .\nRUN npm install\n\n# 4\ufe0f\u20e3 Copy app code\nCOPY app.js .\n\n# 5\ufe0f\u20e3 Expose the port the node app will listen on\nEXPOSE 3000\n\n# 6\ufe0f\u20e3 Default command\nCMD [\"node\", \"app.js\"]\n```\n\n---\n\n## 3. Build the image\n\n```powershell\ndocker build -t my-node-hello .\n```\n\nYou\u2019ll see Docker downloading the base image, installing deps, and building your image.  \nWhen it finishes, run\n\n```powershell\ndocker images\n```\n\nto confirm you have `my-node-hello` in the list.\n\n---\n\n## 4. Run the image\n\n```powershell\ndocker run -d -p 8080:3000 --name node-hello my-node-hello\n```\n\nExplanation:\n\n- `-d` \u2013 run in detached mode (in the background).\n- `-p 8080:3000` \u2013 map your Windows host\u2019s port\u202f8080 to the container\u2019s 3000 (the port the app listens on).\n- `--name node-hello` \u2013 gives the running container a friendly name.\n\nNow hit `http://localhost:8080` from a browser or `curl http://localhost:8080` from the terminal.  \nYou should see:\n\n```\nHello from inside the container!\n```\n\n---\n\n## 5. Check the container log\n\n```powershell\ndocker logs node-hello\n```\n\nYou\u2019ll see the \u201cListening on port 3000\u201d message from the Node.js server.\n\n---\n\n## 6. Stop & remove the container\n\n```powershell\ndocker stop node-hello\ndocker rm node-hello\n```\n\n---\n\n### Bonus: Build & run with `docker compose` (optional)\n\nIf you want to try *Compose* (easier when you have multiple services), create `docker-compose.yml`:\n\n```yaml\nversion: '3.9'\nservices:\n  web:\n    build: .\n    ports:\n      - \"8080:3000\"\n```\n\nThen:\n\n```powershell\ndocker compose up -d\ndocker compose down\n```\n\n---\n\n### Recap of all commands (copy\u2011paste in order)\n\n```powershell\nmkdir my-nodeapp\ncd my-nodeapp\n# Create the three files (app.js, package.json, Dockerfile) \u2013 you can paste them or use Notepad.\ndocker build -t my-node-hello .\ndocker run -d -p 8080:3000 --name node-hello my-node-hello\n# Visit localhost:8080\ndocker logs node-hello\ndocker stop node-hello\ndocker rm node-hello\n# OPTIONAL: Docker Compose\n# docker compose up -d\n# docker compose down\n```\n\nThat\u2019s it! \ud83c\udf89  \n\n---\n\n#### What to try next?\n\n1. **Add a real route** \u2013 e.g. `app.get('/greet', ...)` and view it in the browser.  \n2. **Use environment variables** (e.g., `process.env.MYVAR`) and expose them with `-e` flag: `docker run -e MYVAR=foo`.  \n3. **Persist data** \u2013 attach a volume: `docker run -v \"C:\\data:/data\"`.  \n4. **Multi\u2011stage build** \u2013 compile TypeScript or build React to reduce image size.  \n\nLet me know if you hit any snags or want to extend this into a production\u2011ready app!",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "tech-savvy student who loves learning with clear step-by-step guidance",
+        "turns": 8,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "finding_id": "practicing-never-gonna-give-you-up-lyrics-fun",
+  "title": "Practicing Never Gonna Give You Up Lyrics Fun",
+  "conversations": [
+    {
+      "id": "conv-20250825T180155364864+0000-ca55",
+      "created": "2025-08-25T18:01:55.364864+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hey! Can you help me practice the lyrics for 'Never Gonna Give You Up'?"
+        },
+        {
+          "role": "assistant",
+          "content": "Absolutely! \ud83c\udfa4 Let's start with the first line: \"We're no strangers to love\" \ud83d\udc95"
+        },
+        {
+          "role": "user",
+          "content": "Nice! That line's easy. What's next after that?"
+        },
+        {
+          "role": "assistant",
+          "content": "Great job! \ud83d\ude4c Next up is: \"You know the rules and so do I\" \ud83d\udcdc\ud83d\ude09"
+        },
+        {
+          "role": "user",
+          "content": "Sweet, got it. I always mix up the third line though."
+        },
+        {
+          "role": "assistant",
+          "content": "No worries! \ud83d\ude04 It's: \"A full commitment's what I'm thinking of\" \ud83d\udcaf\u2764\ufe0f You're doing awesome! \ud83c\udf1f Next is: \"You wouldn't get this from any other guy\" \ud83d\ude0e\ud83c\udfb6"
+        },
+        {
+          "role": "assistant",
+          "content": "You\u2019re on a roll! \ud83d\ude80  \nIf it\u2019s the **third line** that trips you, just remember the classic from the video:  \n\n> *\u201cA full\u2011commit\u2011ment what\u2011I'm think\u2011ing of\u2026\u201d*  \n\nBottom line: keep the **\"full commitment\"** visual, and the rhyme will flow.  \n\nWant to quiz me on a few lines? We can poke the rhythm back at you! \ud83c\udfb5",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "teen practicing the song 'never gonna give you up' with lyrics coaching by the assistant through each line of the song",
+        "turns": 7,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

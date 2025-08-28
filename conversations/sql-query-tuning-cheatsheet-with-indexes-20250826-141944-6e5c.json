@@ -1,0 +1,36 @@
+{
+  "finding_id": "sql-query-tuning-cheatsheet-with-indexes",
+  "title": "Sql Query Tuning Cheatsheet With Indexes",
+  "conversations": [
+    {
+      "id": "conv-20250826T181933552113+0000-4a97",
+      "created": "2025-08-26T18:19:33.552113+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "I'm trying to optimize a slow-running SQL query with multiple JOINs and subqueries. Any ideas?"
+        },
+        {
+          "role": "assistant",
+          "content": "Absolutely! \ud83d\ude04 Have you tried checking the execution plan? It can reveal hidden bottlenecks \ud83d\udea6\ud83d\udd0d"
+        },
+        {
+          "role": "user",
+          "content": "Yeah, I saw a few sequential scans that seem off. I also suspect some indexes aren't being used. Could you help me figure out how to rewrite the query to make better use of indexes?"
+        },
+        {
+          "role": "assistant",
+          "content": "Sure thing! I\u2019ve got a quick cheat\u2011sheet style guide that\u2019ll help you:\n\n### 1. Quick\u2011check your execution plan  \n| What to look for | Why it matters | Tweaks to try |\n|------------------|----------------|--------------|\n| **Sequential scans on huge tables** | Always a sign you\u2019re hammering the whole table \u2192 slow. | Add proper indexes, or consider partitioning if the table swells past ~10M rows. |\n| **Huge \u201cSort\u201d operations** | Index\u2011es can replace a sort by providing already\u2011ordered data. | Add `ORDER BY` fields to your index; make it a covering index if you\u2019re only sorting a subset. |\n| **Cartesian products or large \u201cHash Join\u201d spills** | Indicates missing join predicates or poor join order. | Verify you\u2019re joining on solid foreign\u2011key relationships; consider `JOIN` hints after verifying it actually helps. |\n| **\u201cNested Loop\u201d with outer table huge** | Nested loops are best when the inner side is tiny. | Re\u2011order joins so the small table goes first, or force a `HASH JOIN`. |\n\n---\n\n### 2. Index\u2011first approach for a rewritten query\n\nLet\u2019s break it into mini\u2011guides. Suppose your original query looks something like:\n\n```sql\nSELECT\n    a.id,\n    a.col_a,\n    b.col_b,\n    c.col_c\nFROM   big_table_a AS a\nJOIN   big_table_b AS b\nON     a.id = b.a_id\nJOIN   big_table_c AS c\nON     c.id = a.c_id\nWHERE  a.status = 'ACTIVE'\n   AND b.type   = 'XYZ'\n   AND c.date   BETWEEN '2024-01-01' AND '2024-04-01'\nORDER BY a.created_at DESC\nLIMIT 50;\n```\n\n\ud83d\udee0\ufe0f **Steps to rewrite**  \n\n1. **Make sure you have the right indexes**  \n   * On `big_table_a`: `(status, created_at, c_id)` \u2013 a *covering* index that also contains `id, col_a`.  \n   * On `big_table_b`: `(a_id, type, id)` \u2013 again a covering index.  \n   * On `big_table_c`: `(id, date)` \u2013 and add a covering component `col_c`.  \n\n   ```sql\n   CREATE INDEX idx_a_status_created_cid ON big_table_a (status, created_at, c_id)\n   INCLUDE (id, col_a);           -- If using Postgres 11+ or MySQL 5.7+\n\n   CREATE INDEX idx_b_aid_type ON big_table_b (a_id, type)\n   INCLUDE (id, col_b);\n\n   CREATE INDEX idx_c_id_date ON big_table_c (id, date)\n   INCLUDE (col_c);\n   ```\n\n2. **Break the query into a CTE (WITH) for the heavy part**  \n\n   ```sql\n   WITH actives AS (\n       SELECT id, col_a, c_id, created_at\n       FROM   big_table_a\n       WHERE  status = 'ACTIVE'\n   )\n   SELECT\n       a.id,\n       a.col_a,\n       b.col_b,\n       c.col_c\n   FROM   actives AS a\n   JOIN   big_table_b AS b ON a.id = b.a_id\n   JOIN   big_table_c AS c ON a.c_id = c.id\n   WHERE  b.type = 'XYZ'\n       AND c.date BETWEEN '2024-01-01' AND '2024-04-01'\n   ORDER BY a.created_at DESC   -- uses the same index in actives\n   LIMIT  50;\n   ```\n\n3. **Force the optimizer to use the indexes** (if it still fails to pick them)  \n\n   ```sql\n   /* In Postgres:\n      set enable_nestloop = off;    -- only if nested loops are wasteful\n      set enable_hashjoin = on;     -- to encourage a hash join\n   */\n\n   /* In MySQL:\n      SELECT /*+ INDEX(b a_type_idx) */ \u2026   -- index hints\n   ```\n\n4. **(Optional) Use covering indexes** \u2013 If you can rewrite the query so that the first `JOIN` pulls in all needed columns (no extra lookups), you might buy even more performance.  \n   > **Tip**: Replace `SELECT *` \u2013 always name the columns.  \n\n---\n\n### 3. Validate with `EXPLAIN` after every tweak\n\nRun `EXPLAIN (FORMAT JSON)` in Postgres or `EXPLAIN` in MySQL to confirm:\n\n1. **Rewritten query** uses the index on `big_table_a(status, created_at, c_id)`  \n2. **Join order** is `actives \u2192 b \u2192 c`  \n3. **No sequential scans** (unless the whole dataset is smaller than the index).  \n\n---\n\n### 4. A quick walk\u2011through\n\n1. **Project early**: Pull only needed columns in the CTE (`actives`).  \n2. **Filter early**: Apply the `WHERE status = 'ACTIVE'` in that CTE, so the JOIN only touches relevant rows.  \n3. **Index on foreign\u2011keys**: `big_table_b.a_id` and `big_table_a.c_id` should be indexed.  \n4. **Limit before scanning too much**: Use the correct ordering key (`created_at DESC`) to let the limit cut out earlier.  \n5. **Keep indexes lean**: Avoid massive composite indexes that have too many \u201cunused\u201d columns, but use `INCLUDE` or `PCTFREE`/`STORAGE` tricks to keep them light.\n\n---\n\n### 5. What if it still doesn\u2019t work?\n\n| Problem | Fix |\n|---------|-----|\n| **Data skew** top 50 rows are a small subset but scanning all rows | Materialize a sorted temp table (CTE with `ROW_NUMBER()`) or enforce a `LIMIT` early with a `PARTIAL` index. |\n| **Stale statistics** | Run `ANALYZE`/`VACUUM`/`OPTIMIZE TABLE`. |\n| **Join cardinality misestimate** | Use query hints to override (`USE INDEX`, `FORCE INDEX`, `ONLY_FULL_GROUP_BY OFF` etc.). |\n| **Data distribution change** | Define a covering index on the most selective columns and maybe a partial index:  \n   ```sql\n   CREATE INDEX idx_a_active_created ON big_table_a (created_at DESC)\n   WHERE status = 'ACTIVE';\n   ``` |\n\n---\n\n### 6. Quick 3\u2011Minute Checklist\n\n- \u2610 **Indexes** on every join & filter column.  \n- \u2610 No `SELECT *` \u2013 list only required columns.  \n- \u2610 Use a CTE or sub\u2011query to filter first.  \n- \u2610 Re\u2011order joins: smallest first.  \n- \u2610 Validate with `EXPLAIN`.  \n- \u2610 Clean\u2011up: run `VACUUM ANALYZE` or `OPTIMIZE TABLE`.\n\nHappy tuning! Once you\u2019ve updated the index and rewrote the query, you should see that the plan goes from \u201cscan everything\u201d to \u201cindex seek + small lookups.\u201d If something still sticks, share the updated plan and I\u2019ll give the next precision tweak.",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "curious data analyst improving SQL skills",
+        "turns": 4,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

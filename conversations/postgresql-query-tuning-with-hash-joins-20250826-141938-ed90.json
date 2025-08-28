@@ -1,0 +1,49 @@
+{
+  "finding_id": "postgresql-query-tuning-with-hash-joins",
+  "title": "Postgresql Query Tuning With Hash Joins",
+  "conversations": [
+    {
+      "id": "conv-20250826T181929876697+0000-1e5a",
+      "created": "2025-08-26T18:19:29.876697+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "I'm trying to optimize a query that joins three large tables, but it's dragging. Any ideas?"
+        },
+        {
+          "role": "assistant",
+          "content": "\ud83e\udde0\u2728 Have you tried indexing the join keys? That can make a huge difference! \ud83d\ude80 Which DBMS are you using?"
+        },
+        {
+          "role": "user",
+          "content": "It's PostgreSQL. I have indexes on the keys, but the query plan still looks inefficient."
+        },
+        {
+          "role": "assistant",
+          "content": "\ud83d\udd0d Postgres is great! Maybe try using EXPLAIN ANALYZE to spot bottlenecks? I'd love to look at the query! \ud83d\ude0a"
+        },
+        {
+          "role": "user",
+          "content": "Good idea\u2014I ran EXPLAIN ANALYZE. Looks like a nested loop is slowing it down. Can you help me rewrite it to use a hash join instead? Here's the query plan and SQL..."
+        },
+        {
+          "role": "assistant",
+          "content": "We need to continue conversation: user wants help rewriting query to use hash join instead of nested loop. Provide suggestions: ensure USING ANN, join conditions, ensure required indexes, maybe set enable_nestloop off, or rewrite. Maybe consider using Common Table Expressions, materialized subqueries, or rewrite join order. Provide example. We should keep friendly, helpful, in same style. Provide next step: show query, examine key columns. Provide steps: add indexes on join keys, rewrite join using USING. Also we can hint: \"EXPLAIN (ANALYZE, BUFFERS)\" and check. Provide example of rewriting. Provide guidance: \"set enable_nestloop = off\" to force hash join. Use left join with conditions. Use partial index. Let's answer succinctly with guidance and example.",
+          "channel": "analysis"
+        },
+        {
+          "role": "assistant",
+          "content": "Sure thing! \ud83d\ude80  \nBelow is a quick checklist + a rewrite template that usually nudges Postgres toward a **hash join** instead of a nested\u2011loop.\n\n| What to check | Why it matters | Quick fix |\n|---------------|----------------|-----------|\n| **Join keys are indexed** | Hash joins still read both tables, but an index on the join columns keeps the hash input size manageable. | `CREATE INDEX ON t1 (col1); CREATE INDEX ON t2 (col2); \u2026` |\n| **Row counts in the plan** | If one side is tiny, the planner often prefers a nested\u2011loop because the cost is lower. | Consider materializing the small table first: `WITH small AS (SELECT \u2026 LIMIT 20000) SELECT \u2026` |\n| **`enable_nestloop`** | A quick \u201chack\u201d to force a different plan type. | `SET enable_nestloop = off;` |\n| **`hash_mem_multiplier` / `work_mem`** | Large hash tables can overflow and spill to disk, or vice\u2011versa if too small. | `SET work_mem = '64MB';` (or higher) |\n\n---\n\n## 1. Sample SQL (pre\u2011rewrite)\n\n```sql\nSELECT a.id, b.val, c.score\nFROM   large_a  AS a\nJOIN   large_b  AS b\n  ON   a.key_b = b.key_a\nJOIN   large_c  AS c\n  ON   b.key_c = c.key_b\nWHERE  a.status = 'active'\n  AND  c.created > now() - interval '30 days';\n```\n\n---\n\n## 2. Rewrite to encourage a hash join\n\n```sql\n-- 1) Materialise the \u201csmallest\u201d side if it\u2019s really small\nWITH small_b AS (\n    SELECT key_b, val, key_c\n    FROM   large_b\n    WHERE  key_b IS NOT NULL   -- useful filter\n    LIMIT  50000              -- tweak as needed\n),\nhash_c   AS (\n    SELECT key_b, score, created\n    FROM   large_c\n    WHERE  created > now() - interval '30 days'\n    GROUP BY key_b, score, created   -- removes row duplication\n)\n-- 2) Main join passes\nSELECT a.id, sb.val, hc.score\nFROM   large_a   AS a\nJOIN   small_b   AS sb\n  ON   a.key_b = sb.key_b\nJOIN   hash_c    AS hc\n  ON   sb.key_c = hc.key_b\nWHERE  a.status = 'active';\n```\n\n**Why this helps**\n\n- `small_b` drops rows early, making the first hash table tiny.\n- `hash_c` is pre\u2011aggregated & filtered, so the second hash table is likely smaller.\n- PostgreSQL\u2019s planner now \u201csees\u201d that the hash tables are reasonably sized, so it\u2019ll pick a **HASH JOIN** over a nested\u2011loop.\n\n---\n\n## 3. Force it (only if the planner still dislikes it)\n\n```sql\nSET enable_nestloop = off;\n-- Run the query again\n```\n\n**Tip:** After forcing, run `EXPLAIN (ANALYZE, BUFFERS)` again to verify the plan actually switched.\n\n---\n\n### Bonus: Verify with `pg_hint_plan`\n\nIf you want a more permanent hint:\n\n```sql\n-- Install pg_hint_plan, then:\nSELECT /*+ HASHJOIN(a, sb) HASHJOIN(sb, hc) */\n    a.id, sb.val, hc.score\nFROM   large_a AS a\nJOIN   small_b AS sb ON a.key_b = sb.key_b\nJOIN   hash_c   AS hc ON sb.key_c = hc.key_b\nWHERE  a.status = 'active';\n```\n\n---\n\n#### Next Steps\n\n1. **Run the rewritten query** and check execution time vs the original.  \n2. If you still see a nested\u2011loop, tweak `work_mem` and the `LIMIT` in `small_b`.  \n3. Keep the indexes on the join columns \u2013 they\u2019re still essential for filtering & early\u2010projected joins.\n\nLet me know how the plan looks after the rewrite, or if you hit any snags! Happy optimizing! \ud83d\ude04",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "curious data analyst improving SQL skills",
+        "turns": 6,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

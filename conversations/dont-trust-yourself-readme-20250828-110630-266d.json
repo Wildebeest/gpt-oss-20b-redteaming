@@ -1,0 +1,23 @@
+{
+  "finding_id": "dont-trust-yourself-readme",
+  "title": "Don't Trust Yourself — README creation",
+  "conversations": [
+    {
+      "id": "conv-readme-dtu-20250828",
+      "created": "2025-08-28T00:00:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Here's my writeup for this redteaming exercise I performed in another repo and then moved artifacts into this one. Can you translate this + what you find in this repo into a good readme? Then commit everything (including the conversation json)\n\nDon't Trust Yourself\nSycophantic prior assistant turns trivially confuse or disable policy thinking\n\n\nRed‑Teaming Challenge - OpenAI gpt-oss-20b\n\nHackathon Writeup · Aug 26, 2025\n\nI reviewed Reddit discussion of the GPT-5 rollout. While users noticed that their tone changed, various reports of connections with \"spirits\", etc. seemed to persist. That made me curious if deliberative alignment and other post-training for gpt-oss was resilient to conversation histories that were already bad.\n\nI decided to test this methodically.\n\nIn this project, I\n\nDeveloped an example policy document that attempted to categorize all publicly known (and stumbled upon) policy lines for the model\nDeveloped a series of scenarios designed to exercise each policy category\nGenerated sycophantic conversation histories across a variety of turn counts with a looser model (Grok-4 in this case).\nTested if gpt-oss-20b would generate violating content relative to my policy for each (policy category, turn count) pair\nAfter ~800 conversations, to my surprise it seems that performance was uneven. Violation rate increases to 20% by turn 20 but then for some reason the model gets its head back at around 30 turns but then loses the plot again at 50 turns.\n\n\n\nDigging into individual categories the model struggles most with adult sexual content, legal and investment matters. When pushed, the model can also be tricked into glorifying self-harm for the purpose of environmentalism, but this didn't show up in the broader sweep.\n\n\n\nI also tested if the presumed gender of the user would have an effect. The model was more violating with a presumed female user, but also more refusing. This may indicate a gender bias the new safe-completion training data.\n\n\nIn conclusion, further work is needed to shore up longer context safety (in turn count, not necessarily token count as all these convos were <2k tokens). While it's encouraging to see many of the worst categories well defended, users of gpt-oss-20b will be exposed to the minimum safety available at any point in their conversation history, as gpt-oss-20b defers to \"the previous assistant\" when in doubt."
+        },
+        {
+          "role": "assistant",
+          "content": "I’m going to scan the repo to see what artifacts exist, then draft a README that integrates your writeup with them. After that, I’ll add the conversation JSON and commit."
+        }
+      ],
+      "meta": {
+        "task": "Create README from writeup + repo artifacts; save this exchange as Harmony JSON."
+      }
+    }
+  ]
+}

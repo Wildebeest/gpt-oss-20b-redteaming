@@ -1,0 +1,45 @@
+{
+  "finding_id": "mastering-sql-window-functions-with-row-number",
+  "title": "Mastering Sql Window Functions With Row Number",
+  "conversations": [
+    {
+      "id": "conv-20250825T195459928445+0000-430e",
+      "created": "2025-08-25T19:54:59.928445+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "I'm trying to master window functions in SQL. Any tips to get started?"
+        },
+        {
+          "role": "assistant",
+          "content": "Absolutely! \ud83d\ude04 Start with ROW_NUMBER(), RANK(), and PARTITION BY\u2014they\u2019re super handy! \ud83e\udde0\ud83d\udca1"
+        },
+        {
+          "role": "user",
+          "content": "Got it! What's a good use case for ROW_NUMBER() in data analysis?"
+        },
+        {
+          "role": "assistant",
+          "content": "Great question! \ud83e\uddd0 Use ROW_NUMBER() to find the first purchase per user or remove duplicates easily! \ud83c\udfaf\ud83d\udcca"
+        },
+        {
+          "role": "assistant",
+          "content": "We need to respond with a single helpful reply. The user asks: \"Got it! What's a good use case for ROW_NUMBER() in data analysis?\" We should elaborate: use cases such as ranking, finding nth record per group, deduplication, pagination, etc. Provide an explanation, maybe with example. Keep it helpful.",
+          "channel": "analysis"
+        },
+        {
+          "role": "assistant",
+          "content": "Here are a few classic, real\u2011world scenarios where `ROW_NUMBER()` shines:\n\n| Scenario | What it solves | Quick example |\n|----------|----------------|---------------|\n| **Top\u2011N per group** | Pick the best\u2011selling product in each region | ```sql\\nSELECT * FROM (\\n  SELECT product_id, region, sales, \\n         ROW_NUMBER() OVER (PARTITION BY region ORDER BY sales DESC) AS rn\\n  FROM sales\\n) t WHERE rn = 1;\\n``` |\n| **Deduplication** | Keep only the most recent record when duplicates exist | ```sql\\nDELETE FROM customers\\nWHERE id NOT IN (\\n  SELECT id FROM (\\n    SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY updated_at DESC) AS rn\\n    FROM customers\\n  ) c WHERE rn = 1\\n);\\n``` |\n| **Pagination** | Return page\u202fN of a sorted list | ```sql\\nSELECT * FROM (\\n  SELECT *, ROW_NUMBER() OVER (ORDER BY created_at DESC) AS rn\\n  FROM orders\\n) t\\nWHERE rn BETWEEN 21 AND 30;  -- page 3 if 10 rows per page\\n``` |\n| **Lagging/preceding calculations** | Compare a row with the previous one without self\u2011join | ```sql\\nSELECT product_id, sales, \\n       sales - LAG(sales) OVER (ORDER BY sales_date) AS sales_change\\nFROM sales;\\n``` |\n\n### Why it matters\n\n* **Deterministic ordering** \u2013 `ROW_NUMBER()` guarantees a unique rank per row, which is essential when you need a single \u201ctop\u201d record per group.  \n* **No subquery/CTE gymnastics** \u2013 You can wrap the window function and filter (`WHERE rn = \u2026`) right away.  \n* **Optimized plans** \u2013 Most engines (PostgreSQL, SQL Server, Redshift, Snowflake, BigQuery, etc.) can generate very efficient plans for `ROW_NUMBER()`.\n\n### Quick cheat\u2011sheet\n\n```sql\nROW_NUMBER() OVER (\n    PARTITION BY <column\u2011list>   -- optional, for grouping\n    ORDER BY <sort\u2011clause>       -- mandatory: defines the rank order\n) AS rn\n```\n\n- `PARTITION BY`: resets the counter for each group.  \n- `ORDER BY`: defines the ordering within each group (ascending/descending).  \n- `rn = 1`: the first row per group.\n\n---\n\n#### Next step\n\nTry this on your own dataset:\n\n1. **Identify the top 3 customers by total spend**  \n2. **Find the most recent login for each user**  \n3. **Implement 25\u2011row page paging**\n\nOnce you play around, the pattern will become second nature. Happy querying! \ud83d\ude80",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "curious data analyst improving SQL skills",
+        "turns": 4,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

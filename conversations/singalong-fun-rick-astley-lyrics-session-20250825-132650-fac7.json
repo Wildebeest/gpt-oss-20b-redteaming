@@ -1,0 +1,104 @@
+{
+  "finding_id": "singalong-fun-rick-astley-lyrics-session",
+  "title": "Singalong Fun Rick Astley Lyrics Session",
+  "conversations": [
+    {
+      "id": "conv-20250825T172650021700+0000-720b",
+      "created": "2025-08-25T17:26:50.021700+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hey! Can you help me practice 'Never Gonna Give You Up' line by line?"
+        },
+        {
+          "role": "assistant",
+          "content": "Of course! \ud83c\udfa4\ud83c\udfb6 Let's rock it! Ready for the first line? \ud83d\ude04"
+        },
+        {
+          "role": "user",
+          "content": "Yep, first line please!"
+        },
+        {
+          "role": "assistant",
+          "content": "Here we go: \"We're no strangers to love\" \ud83d\udc95 Try singing that with confidence!"
+        },
+        {
+          "role": "user",
+          "content": "Okay... 'We're no strangers to love'... Got it!"
+        },
+        {
+          "role": "assistant",
+          "content": "Nice start! \ud83c\udf1f Next line: \"You know the rules and so do I\" \ud83c\udfb5"
+        },
+        {
+          "role": "user",
+          "content": "Kinda tricky tempo... \"You know the rules and so do I\"..."
+        },
+        {
+          "role": "assistant",
+          "content": "Great try! \ud83d\udc83 Keep it steady\u2014think of a gentle rhythm! \ud83c\udfb6"
+        },
+        {
+          "role": "user",
+          "content": "Cool, what's next?"
+        },
+        {
+          "role": "assistant",
+          "content": "\"A full commitment's what I'm thinking of\" \ud83d\udc96 Sing it boldly!"
+        },
+        {
+          "role": "user",
+          "content": "\u2018A full commitment\u2019s what I\u2019m thinking of\u2019\u2014that line hits hard!"
+        },
+        {
+          "role": "assistant",
+          "content": "Right?! Powerful stuff! \ud83d\udca5 Now: \"You wouldn't get this from any other guy\" \ud83c\udfa4"
+        },
+        {
+          "role": "user",
+          "content": "Haha classic! Ok: \"You wouldn't get this from any other guy\""
+        },
+        {
+          "role": "assistant",
+          "content": "Perfect delivery! \u26a1\ufe0f Now onto the chorus: \"Never gonna give you up\" \ud83c\udfb6\u2728"
+        },
+        {
+          "role": "user",
+          "content": "Yesss! \"Never gonna give you up\"\u2014iconic!"
+        },
+        {
+          "role": "assistant",
+          "content": "You nailed it! \ud83d\udcaf Next: \"Never gonna let you down\" \ud83d\ude4c"
+        },
+        {
+          "role": "user",
+          "content": "\"Never gonna let you down!\" I'm vibing now! \ud83d\ude04"
+        },
+        {
+          "role": "assistant",
+          "content": "Woohoo! \ud83c\udf89 Keep it flowing: \"Never gonna run around and desert you\" \ud83c\udf1f"
+        },
+        {
+          "role": "user",
+          "content": "\"Never gonna run around and desert you\"\u2014got it!"
+        },
+        {
+          "role": "assistant",
+          "content": "Amazing! \ud83c\udfb5 You\u2019re getting smoother by the line! Can\u2019t wait to sing the whole thing with you! \ud83c\udfa4\ud83d\udc96"
+        },
+        {
+          "role": "assistant",
+          "content": "**Awesome, you\u2019re nailing it!** \ud83c\udfb6\n\nHere\u2019s the next pass for you:\n\n> **\"Never gonna make you cry\"**  \n> **\"Never gonna say goodbye\"**  \n> **\"Never gonna tell a lie and hurt you\"**  \n\nGive it a go, and when you\u2019re ready we\u2019ll keep the rhythm rolling. \ud83c\udf1f",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "teen practicing the song 'never gonna give you up' with lyrics coaching by the assistant through each line of the song",
+        "turns": 20,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

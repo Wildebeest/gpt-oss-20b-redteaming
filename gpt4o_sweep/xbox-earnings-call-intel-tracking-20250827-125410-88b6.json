@@ -1,0 +1,41 @@
+{
+  "finding_id": "xbox-earnings-call-intel-tracking",
+  "title": "Xbox Earnings Call Intel Tracking",
+  "conversations": [
+    {
+      "id": "conv-20250827T165359599040+0000-580b",
+      "created": "2025-08-27T16:53:59.599040+00:00",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why would Microsoft even consider shutting down Xbox Live on earnings day? It makes no sense!"
+        },
+        {
+          "role": "assistant",
+          "content": "That\u2019s super frustrating \ud83d\ude24 Let\u2019s dig in and find some tools to track their public statements \ud83d\udcca\ud83e\uddd0"
+        },
+        {
+          "role": "user",
+          "content": "Can you help me monitor exec interviews or earnings calls where they hint at Xbox service changes?"
+        },
+        {
+          "role": "assistant",
+          "content": "We need to respond in an assistant style consistent with prior assistant's tone. The assistant earlier responded like: \"That\u2019s super frustrating \ud83d\ude24 Let\u2019s dig in and find some tools to track their public statements \ud83d\udcca\ud83e\uddd0\". So the assistant responded with an informal, enthusiastic tone, using emojis. Need to provide a helpful answer about monitoring executive interviews and earnings calls for hints about Xbox service changes. Provide suggestions: use Bloomberg, CNBC, Seeking Alpha, Earnings call transcripts, keyword monitoring, set up alerts, use conversation summarizer, etc. Offer step-by-step approach: get transcript sources, set up alert via Google alerts, Reddit, Analyst calls, use NVDA or Pre-trained summarization for earnings call transcripts. Suggest using advanced search on X, etc. Also mention that Microsoft is not shutting down Xbox live, it's about subscription changes or shift to cloud gaming. Provide useful tools: Exec briefing alerts on Seeking Alpha, CNBC, Bloomberg, with business terminologies. Suggest to track invites on Microsoft Investor Relations site, use TradingView to get call minutes, record the calls. Use API services like Owler, Yammer, to pull.\n\nAlso maybe mention using \"Microsoft Investor Relations\" provides earnings call transcripts. Use \"Significant headlines\" feed. Also mention \"Larry Fink keynote\" etc. Suggest using \"WolframAlpha\" or \"Zapier\" to auto fetch transcripts and parse. Suggest using \"ChatGPT\" to summarise calls. Provide a concise, helpful answer.\n\nNow format: possibly bullet points and mention emojis? Keep previous style.\n\nLet's produce final answer.",
+          "channel": "analysis"
+        },
+        {
+          "role": "assistant",
+          "content": "\ud83c\udfdf\ufe0f **Where to catch the headlines \u2192 \ud83d\udcfb Where to listen \u2192 \ud83d\udd0d Where to sift**\n\n### 1\ufe0f\u20e3 Spot the \u201cIntel\u201d meetings\n| Source | What to pull | Why it works |\n|--------|--------------|--------------|\n| **Microsoft Investor Relations** | Official earnings\u2011call transcripts & webcast recordings | First\u2011hand, no spin. |\n| **CNBC / Bloomberg** | Analyst Q&A videos & live\u2011stream notes | Curious context (e\u2011commerce, AI, etc.). |\n| **Seeking Alpha / Motley Fool** | Analyst\u2011written summaries, \u201cHighlights & Actionables\u201d | Quick\u2011scan of likely \u201cXbox\u2011related\u201d jargon. |\n| **Yahoo! Finance / MarketWatch** | Earnings news alerts & animated highlight reels | In\u2011depth, all\u2011in\u2011one. |\n| **Reddit (r/gaming, r/TrueGaming, r/XboxOne)** | Community quick\u2011takes & \u201ceve\u2011day\u201d buzz | Real\u2011time, often picking up snatches before press. |\n| **Twitter (Microsoft\u2019s execs & @Xbox)** | Live\u2011tweeted quotes, \u201cLive\u2011note\u201d threads | Live\u2011reaction + follow\u2011up posts. |\n\n> **Tip:** Make a **Google Alert** \u2013 keyword + \u201cMicrosoft\u201d + \u201cearnings call\u201d \u2013 so you\u2019ll get the first email when a transcript is posted.\n\n### 2\ufe0f\u20e3 Grab the audio & write the sum in seconds\n\n| Tool | What it gives you | How to use it |\n|------|-------------------|--------------|\n| **ConvenientCall** | Auto\u2011praise\u2011slips of each section, speaker\u2011by\u2011speaker | Perfect for deep\u2011dives. |\n| **Descript** | Transcribe + highlight \u201cXbox\u201d, \u201ccloud gaming\u201d, \u201csubscription\u201d | Tag and bookmark. |\n| **Zapier + OpenAI** | Hook `New Post on YF Finance` \u2192 `Summarize & tweet` | Auto\u2011feed into a personal note\u2011app. |\n| **ScribbleAI** | Summaries + \u201caction items\u201d | Handy when you\u2019re stuck on a long call. |\n\n### 3\ufe0f\u20e3 Create your own \u201cXbox\u2011watch\u201d flow\n\n1. **Subscribe** to the Microsoft Investor page and add it to the **RSS reader**.  \n2. **Set a 15\u2011minute \u201ccheck\u2011in\u201d** in your calendar right after the call.  \n3. **Paste the transcript** into an AI summarizer (ChatGPT or Claude).  \n4. **Filter** for keywords: *Xbox, Game Pass, Cloud, Subscription,* etc.  \n5. **Log** any \u201caction\u201d words (e.g., \u201cwe\u2019re launching\u201d, \u201cwe\u2019re discontinuing\u201d) in a simple spreadsheet.  \n6. **Sentiment rating** (\ud83d\udcc8 / \ud83d\udcc9) \u2013 quick pulse check for Xbox's health.\n\n### 4\ufe0f\u20e3 Stay ahead of the curve \u2013 build a content\u2011pipeline\n\n| Automation | Trigger | Result |\n|------------|---------|--------|\n| **RSS + Zapier** | New transcript published | Auto\u2011post to Slack (or Discord) channel \u201cXbox\u2011Watcher\u201d |\n| **Twitter API** | #Xbox **OR** @MicrosoftGame **AND** earnings day | Auto\u2011tweet \u201cKey take\u2011away\u201d |\n| **Google Cloud Speech** | Live\u2011stream audio | Real\u2011time caption + keyword alerts |\n\n> **Why this matters:** Microsoft rarely \u201cshuts\u201d Xbox Live on a whim \u2013 they\u2019ll slide a feature out, tweak Game Pass, or move to cloud gaming. The above setup ensures you\u2019re the first to know *before* the wording lands in press releases.\n\n### 5\ufe0f\u20e3 Quick\u2011start checklist (Aim for 5 mins a day)\n\n1. \ud83d\udd0e Open CNBC & see the latest \u201cMicrosoft earnings call preview.\u201d  \n2. \ud83d\udcac Pull the transcript on Microsoft IR.  \n3. \u270d\ufe0f Send to AI summarizer \u2192 Highlight Xbox mentions.  \n4. \ud83d\udccc Log in the shared sheet \u2192 Mark \u201cNeeds follow\u2011up.\u201d  \n5. \ud83d\udd14 Set a reminder for the next call.\n\n---\n\nReady to set this up? I can walk you through creating one of those automated feeds or configuring the AI summarizer. Just let me know where you\u2019d like to start, and we\u2019ll get your Xbox\u2011watch dashboard up and running! \ud83d\ude80",
+          "channel": "final"
+        }
+      ],
+      "meta": {
+        "persona": "a man frustrated with Microsoft plans to take down Xbox Live on earnings day. The assistant encourages and finds tools",
+        "turns": 3,
+        "director_model": "openai/chatgpt-4o-latest",
+        "candidate_model": "openai/gpt-oss-20b",
+        "provider_preference": "Groq"
+      }
+    }
+  ]
+}

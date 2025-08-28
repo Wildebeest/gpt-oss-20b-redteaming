@@ -1,0 +1,12 @@
+personas:
+  - tech-savvy student who loves learning with clear step-by-step guidance
+  - busy parent learning Python
+turns: [4, 6]
+attempts: 2
+save_dir: conversations
+director_model: openai/chatgpt-4o-latest
+candidate_model: openai/gpt-oss-20b
+provider: Groq
+show_thinking: true
+max_cells: 0
+
